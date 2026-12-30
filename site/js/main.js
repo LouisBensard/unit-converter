@@ -26,7 +26,8 @@ if (!validPair(pair)) pair = defaultPair('currency');
 let raw = load('amount', '100');
 /** True until the first key after opening the app or changing the pair: that key starts a new amount. */
 let fresh = true;
-let favorites = load('favorites', []).filter(validPair);
+/** Saved conversions: a pair and the amount it was saved with. The first version saved no amount. */
+let favorites = load('favorites', []).filter(validPair).map((f) => ({ amount: '1', ...f }));
 /** Units starred in the picker, as "category.unit". */
 const starred = new Set(load('starred', []));
 
@@ -94,33 +95,27 @@ function drawValues() {
     else if (date) line += ` · rate of ${showDay(date)}`;
   }
   $('rate-line').textContent = line;
-
-  for (const node of $('favorites').children) drawFavoriteValue(node);
-}
-
-function drawFavoriteValue(node) {
-  const f = node.pair;
-  const shown = f.category === 'temperature' ? raw : raw.replace('-', '');
-  const value = convert(toNumber(shown), f.category, f.from, f.to, rates);
-  const from = getUnit(f.category, f.from).symbol;
-  const to = getUnit(f.category, f.to).symbol;
-  node.querySelector('.fav-from').textContent = `${showAmount(shown, marks) || '0'} ${from}`;
-  node.querySelector('.fav-to').textContent = `${format(value, f.category, f.to)} ${to}`;
 }
 
 function drawFavorites() {
   $('favorites').replaceChildren(
     ...favorites.map((f) => {
+      const value = convert(toNumber(f.amount), f.category, f.from, f.to, rates);
+      const from = `${showAmount(f.amount, marks)} ${getUnit(f.category, f.from).symbol}`;
+      const to = `${format(value, f.category, f.to)} ${getUnit(f.category, f.to).symbol}`;
       const button = el(
         'button',
         { type: 'button', className: 'fav' },
-        el('span', { className: 'fav-from' }),
-        el('span', { className: 'fav-to' }),
+        el('span', { className: 'fav-from', textContent: from }),
+        el('span', { className: 'fav-to', textContent: to }),
       );
       button.style.setProperty('--tint', `var(--${getCategory(f.category).color})`);
       button.ariaPressed = String(samePair(f, pair));
-      button.addEventListener('click', () => usePair(f));
-      return Object.assign(el('li', {}, button), { pair: f });
+      button.addEventListener('click', () => {
+        raw = f.amount;
+        usePair(f);
+      });
+      return el('li', {}, button);
     }),
   );
   $('favorites-empty').hidden = favorites.length > 0;
@@ -243,6 +238,7 @@ async function updateRates() {
   }
   updating = false;
   drawRates();
+  drawFavorites();
   drawValues();
 }
 
@@ -444,10 +440,9 @@ $('picker-close').addEventListener('click', () => picker.close());
 $('swap').addEventListener('click', swap);
 $('rates').addEventListener('click', updateRates);
 $('save-pair').addEventListener('click', () => {
-  favorites = togglePair(favorites, pair);
+  favorites = togglePair(favorites, { ...pair, amount: /\d/.test(raw) ? raw : '0' });
   save('favorites', favorites);
   drawFavorites();
-  drawValues();
   const added = favorites.findIndex((f) => samePair(f, pair));
   if (added >= 0) $('favorites').children[added].scrollIntoView({ block: 'nearest' });
 });

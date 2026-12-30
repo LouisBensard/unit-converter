@@ -27,5 +27,6 @@ describe('rateDate', () => {
 describe('togglePair', () => {
   const pair = { category: 'length', from: 'km', to: 'mi' };
   it('adds a pair', () => assert.deepEqual(togglePair([], pair), [pair]));
-  it('removes a pair that is there', () => assert.deepEqual(togglePair([pair], { ...pair }), []));
+  it('removes a pair that is there, whatever its amount', () =>
+    assert.deepEqual(togglePair([{ ...pair, amount: '9' }], { ...pair, amount: '100' }), []));
 });

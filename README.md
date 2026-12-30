@@ -6,7 +6,7 @@ Convert any unit and any currency. One screen, on phone and computer.
   pressure, torque, blood sugar and more
 - **Official exchange rates**, fetched each time the app opens. They are the daily reference rates that central banks
   publish, collected by [Frankfurter](https://frankfurter.dev). Offline, the app uses the last rates and says so
-- **Favorites**: save any pair. Every favorite shows your amount converted as you type; tap one to use it
+- **Favorites**: save any conversion with its amount. Tap one to bring it back
 - **Search everything**: "japan" finds the yen, "pound" finds the weight and the currency
 - Star units in the picker to keep them at the top
 - Installable, works offline, light and dark themes
